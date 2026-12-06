@@ -1,0 +1,10 @@
+# Calendar options other than the defaults: they must survive saving (D24).
+project: {name: Seven hours, start: 2026-10-05T09:00}
+calendar:
+  hours_per_day: 7
+  hours_per_week: 35
+  days_per_month: 21
+  week: {mon-fri: ["09:00-12:00", "13:00-17:00"]}
+tasks:
+  - {key: t, name: Two days, duration: 2d}
+  - {key: w, name: One week, duration: 1w}

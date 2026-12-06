@@ -1,0 +1,49 @@
+# Lab 2 as a change set: turns the Lab 1 file into the Lab 2 file, the way Lab 2 asks a student to edit the Lab 1
+# project in the GUI. It inserts the four phases (a new row above the first task of each phase, then Indent on its
+# tasks) and enters the links. The result is identical to building examples/lab2.yaml (checked by
+# ApplyEngineTest.lab1PlusChangesIsLab2).
+#
+#   librelib build examples/lab1.yaml -o out/BSMS_lab1.pod
+#   librelib apply out/BSMS_lab1.pod examples/lab2_changes.yaml -o out/BSMS_lab2.pod
+#   librelib show out/BSMS_lab2.pod --tasks
+#
+# How a change set reads (docs/architecture.md §7.2):
+#   - an entry with `ref` changes a task of the file (by key, exact name or #row); one without `ref` creates a task;
+#   - `insert_before: req` puts the new phase right above "req"; the tasks listed under its `children` move into it,
+#     in that order (here they already follow it, so this is exactly the GUI's Indent);
+#   - `after` / `predecessors` replace the task's links (Lab 1 had none).
+
+tasks:
+  - name: Визначення вимог
+    insert_before: req
+    children:
+      - {ref: req,     after: start}
+      - {ref: params,  after: req}
+      - {ref: sensors, predecessors: "params FS-1d"}
+      - {ref: spec,    after: sensors}
+      - {ref: m1,      after: spec}
+
+  - name: Проєктування BSMS
+    insert_before: arch
+    children:
+      - {ref: arch,      after: m1}
+      - {ref: proto,     predecessors: "arch SS+2d"}
+      - {ref: datamodel, after: arch}
+
+  - name: Розгортання пілотної інфраструктури
+    insert_before: points
+    children:
+      - {ref: points,  after: [proto, datamodel]}
+      - {ref: gateway, predecessors: "points SS+3d"}
+      - {ref: storage, predecessors: "gateway FF"}
+      - {ref: m2,      after: [gateway, storage]}
+
+  - name: Реалізація та тестування
+    insert_before: alerts
+    children:
+      - {ref: alerts,    after: m2}
+      - {ref: dashboard, predecessors: "alerts SS+2d"}
+      - {ref: itest,     after: [alerts, dashboard]}
+      - {ref: review,    after: itest}
+      - {ref: docs,      predecessors: "review FF"}
+      - {ref: finish,    after: [review, docs]}

@@ -1,0 +1,16 @@
+# M7: every constraint type, a date alone (08:00 for start types, 17:00 for finish types), and deadlines.
+project: {name: Constraints, start: 2026-10-05T08:00}
+tasks:
+  - {key: a, name: A, duration: 2d}
+  - {key: b, name: B, duration: 2d, after: a, constraint: {type: alap}}
+  - {key: c, name: C, duration: 1d, after: a, constraint: {type: must_start_on, date: 2026-10-12T08:00}}
+  - {key: d, name: D, duration: 1d, after: a, constraint: {type: must_finish_on, date: 2026-10-14}}
+  - {key: e, name: E, duration: 1d, after: a, constraint: {type: start_no_earlier_than, date: 2026-10-15}}
+  - {key: f, name: F, duration: 1d, after: a, constraint: {type: start_no_later_than, date: 2026-10-16T13:00}}
+  - name: Phase
+    deadline: 2026-10-30
+    children:
+      - {key: g, name: G, duration: 1d, after: a, constraint: {type: fnet, date: 2026-10-20}}
+      - {key: h, name: H, duration: 1d, after: a, constraint: {type: FNLT, date: 2026-10-21T12:00},
+         deadline: 2026-10-09}
+  - {key: z, name: Finish, milestone: true, after: [b, c, d, e, f, g, h]}

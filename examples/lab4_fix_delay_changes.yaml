@@ -1,0 +1,11 @@
+# Lab 4, fix 2: reschedule. Applied to the over-allocated file (lab4_changes.yaml), it makes the gateway wait
+# until the control points are deployed (finish-to-start instead of SS+3d), so Інженер IoT does one task after the
+# other. The over-allocation is gone and no resource is added, but the gateway is on the critical path, so the
+# project finishes 7 working days later (checked by UsageEngineTest). Compare the two with
+# `librelib show FILE --critical`.
+#
+#   librelib apply out/BSMS_lab4.pod examples/lab4_fix_delay_changes.yaml -o out/BSMS_lab4_fix2.pod
+#   librelib show out/BSMS_lab4_fix2.pod --critical          # the new finish and the critical path
+
+tasks:
+  - {ref: gateway, predecessors: [points]}

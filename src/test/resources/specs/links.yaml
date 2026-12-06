@@ -1,0 +1,13 @@
+# Outline, all link types with lag, milestones, estimates, WBS and notes.
+project: {name: Links, start: 2026-10-05T08:00}
+tasks:
+  - {key: a, name: A, duration: 3d}
+  - name: Phase
+    wbs: "2"
+    children:
+      - {key: b, name: B, duration: 2d, predecessors: ["a SS+1d"]}
+      - {key: c, name: C, duration: 2d, predecessors: ["A FS-1d"], notes: "line 1\nline 2"}
+      - {key: d, name: D, duration: 1d, predecessors: ["c FF"]}
+  - {key: m, name: M, milestone: true, after: [b, "#5"]}
+  - {key: mm, name: Marked, duration: 1d, milestone: true, after: [m]}
+  - {key: e, name: Estimated, duration: 2d, estimated: true}

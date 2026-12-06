@@ -1,0 +1,12 @@
+# Lab 4, fix 1: assign an additional resource. Applied to the over-allocated file (lab4_changes.yaml), it adds a
+# second IoT engineer for the gateway, as the course work did. The result is exactly the Lab 3 file (checked by
+# UsageEngineTest): same dates, Інженер IoT back to 166 h and at most 100 %, and no over-allocation.
+#
+#   librelib apply out/BSMS_lab4.pod examples/lab4_fix_engineer_changes.yaml -o out/BSMS_lab4_fix1.pod
+#   librelib check out/BSMS_lab4_fix1.pod                    # no over-allocation warning
+
+resources:
+  - {key: gw, name: Інженер IoT (шлюз), group: Інженерія, standard_rate: 550/h, overtime_rate: 825/h}
+
+tasks:
+  - {ref: gateway, assign: [gw]}

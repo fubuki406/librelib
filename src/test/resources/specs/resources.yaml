@@ -1,0 +1,29 @@
+# Every resource and assignment field (M4), with values whose results are easy to check by hand.
+project: {name: Resources, start: 2026-10-05T08:00}
+
+calendars:
+  - {name: Вечірня зміна, week: {mon-fri: ["13:00-17:00", "18:00-22:00"]}}
+
+resources:
+  - {key: pm, name: Менеджер, initials: МП, group: Управління, max_units: 50%, standard_rate: 4400/d,
+     overtime_rate: 825/h, cost_per_use: 100, accrue_at: end, email: pm@example.com, notes: Працює півставки}
+  - {key: dev, name: Розробник, standard_rate: 600, accrue_at: start}
+  - {key: night, name: Нічний оператор, standard_rate: 500/h, calendar: Night Shift}
+  - {key: eve, name: Вечірній інженер, standard_rate: 550/h, calendar: Вечірня зміна}
+  - {key: kit, name: Датчик, type: material, material_label: шт., standard_rate: 1200, cost_per_use: 300}
+  - {key: idle, name: Резерв, type: work}
+
+tasks:
+  # 50 % of a fixed-duration task: 2 days, 8 h of work
+  - {key: a, name: Half time, duration: 2d, assign: "dev 50%", type: fixed_duration, effort_driven: false}
+  # two people at once keep the duration (Assign Resources dialog): 16 h each
+  - {key: b, name: Two people, duration: 2d, assign: [pm, dev]}
+  # three units of material and a fixed cost
+  - {key: c, name: Materials, duration: 1d, assign: "kit 3", fixed_cost: 1000, fixed_cost_accrual: start}
+  # on the resources' own calendars, after a (ends Tue 06.10 17:00)
+  - {key: d, name: Night work, duration: 1d, assign: night, after: a}
+  - {key: e, name: Evening work, duration: 1d, assign: Вечірній інженер, after: a}
+  # fixed work: 2 days at 200 % = 32 h
+  - {key: f, name: Fixed work, duration: 2d, assign: "dev 200%", type: fixed_work}
+  # a milestone with nothing assigned
+  - {key: m, name: Done, milestone: true, after: [b, c, d, e, f]}

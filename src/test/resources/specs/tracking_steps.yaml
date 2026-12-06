@@ -1,0 +1,16 @@
+# M7: a build spec with steps: the plan, then Save Baseline, then progress on the built plan.
+project: {name: Steps, start: 2026-10-05T08:00}
+resources:
+  - {key: dev, name: Developer, standard_rate: 100/h}
+tasks:
+  - {key: start, name: Start, milestone: true}
+  - {key: a, name: A, duration: 2d, after: start, assign: dev}
+  - {key: b, name: B, duration: 4d, after: a, assign: dev}
+  - {key: c, name: C, duration: 2d, after: b, assign: dev, deadline: 2026-10-14}
+  - {key: finish, name: Finish, milestone: true, after: c}
+steps:
+  - baseline: save
+  - tasks:
+      - {ref: start, percent_complete: 100}
+      - {ref: a, actual_start: 2026-10-05T08:00, actual_finish: 2026-10-06T17:00}
+      - {ref: b, percent_complete: 25%, resume: 2026-10-12T08:00}

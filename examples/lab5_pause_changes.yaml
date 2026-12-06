@@ -1,0 +1,21 @@
+# Lab 5 with a real pause: the same steps as lab5_changes.yaml, but the remaining half of "Вибір сенсорів" is paused
+# for one working day with ProjectLibre's split (the GUI's Split Task tool) instead of lengthening the task.
+#
+# A pause keeps the work: still 38 h, and the task ends one working day later (2026-10-20 16:00 instead of
+# 2026-10-19 16:00); its Duration becomes 5.75 days because ProjectLibre counts the span, the gap included. The cost
+# is not 260 900 as before but 219 160.87: ProjectLibre prorates the cost per use of the material resource
+# "Комплект датчиків" (240 000) by its average units over the span, and the gap lowers them (a ProjectLibre quirk,
+# the GUI shows the same; docs/decisions.md D56). The course work lengthened the task instead (lab5_changes.yaml).
+#
+#   librelib apply out/BSMS_lab3.pod examples/lab5_pause_changes.yaml -o out/BSMS_lab5_pause.pod
+#   librelib show out/BSMS_lab5_pause.pod --tracking          # stop and resume of the paused task (CSV/JSON)
+#   librelib render out/BSMS_lab5_pause.pod --view tracking-gantt -o out/tracking_pause.png
+
+steps:
+  - baseline: save
+
+  - update_project: {complete_through: 2026-10-12, tasks: [req, params]}
+    tasks:
+      - {ref: start, percent_complete: 100}
+      - {ref: sensors, percent_complete: 50, pause: 1d}
+      - {ref: spec, constraint: {type: must_start_on, date: 2026-10-23T08:00}}

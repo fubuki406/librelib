@@ -1,0 +1,52 @@
+# Lab 3 as a change set: turns the Lab 2 file into the Lab 3 file. It adds the resource sheet and the assignments,
+# and gives the project calendar a name. The result is identical to building examples/lab3.yaml (checked by
+# ApplyEngineTest.lab2PlusChangesIsLab3).
+#
+#   librelib apply out/BSMS_lab2.pod examples/lab3_changes.yaml -o out/BSMS_lab3.pod
+#   librelib show out/BSMS_lab3.pod --resources --assignments
+#
+# Why the calendar gets a name: the Lab 2 file's project calendar is its own copy of "Standard" with the Lab 1 short
+# day and holiday. When ProjectLibre opens a file it links resource calendars by name, and the name "Standard" finds
+# its built-in calendar, without those exceptions (D40). So the change set makes a named copy of the file's calendar
+# ("copy_of: Standard" names the file's calendar of that name, holidays included) and makes it the project calendar.
+# New resources follow the project calendar unless they name another one.
+#
+# Assigning keeps the durations (the Assign Resources dialog's rule, D39), so every date stays as in Lab 2.
+
+calendars:
+  - {name: П'ятиденка, copy_of: Standard}
+
+calendar:
+  name: П'ятиденка
+
+resources:
+  - {key: pm,        name: Менеджер проєкту,        group: Управління,   standard_rate: 550/h, overtime_rate: 825/h}
+  - {key: ba,        name: Бізнес-аналітик,         group: Аналітика,    standard_rate: 480/h, overtime_rate: 720/h}
+  - {key: architect, name: Архітектор IoT-системи,  group: Інженерія,    standard_rate: 650/h, overtime_rate: 975/h}
+  - {key: ioteng,    name: Інженер IoT,             group: Інженерія,    standard_rate: 550/h, overtime_rate: 825/h}
+  - {key: backend,   name: Backend-розробник,       group: Розробка,     standard_rate: 600/h, overtime_rate: 900/h}
+  - {key: qa,        name: QA-інженер,              group: Тестування,   standard_rate: 400/h, overtime_rate: 600/h}
+  - {key: devops,    name: DevOps-інженер,          group: Розробка,     standard_rate: 650/h, overtime_rate: 975/h}
+  - {key: writer,    name: Технічний письменник,    group: Документація, standard_rate: 320/h, overtime_rate: 480/h}
+  - {key: kit,       name: Комплект датчиків,       type: material, group: Обладнання, cost_per_use: 240000}
+  - {key: hosting,   name: Серверний хостинг,       type: material, group: Послуги,    cost_per_use: 45000}
+  - {key: licenses,  name: Ліцензії ПЗ,             type: material, group: ПЗ,         cost_per_use: 30000}
+  - {key: frontend,  name: Frontend-розробник,      group: Розробка,     standard_rate: 600/h, overtime_rate: 900/h}
+  - {key: gw,        name: Інженер IoT (шлюз),      group: Інженерія,    standard_rate: 550/h, overtime_rate: 825/h}
+
+tasks:
+  - {ref: req,       assign: [pm, ba]}
+  - {ref: params,    assign: ba}
+  - {ref: sensors,   assign: [ioteng, kit 1]}
+  - {ref: spec,      assign: ba}
+  - {ref: arch,      assign: architect}
+  - {ref: proto,     assign: ioteng}
+  - {ref: datamodel, assign: backend}
+  - {ref: points,    assign: ioteng}
+  - {ref: gateway,   assign: gw}
+  - {ref: storage,   assign: [backend, devops, hosting]}
+  - {ref: alerts,    assign: backend}
+  - {ref: dashboard, assign: frontend}
+  - {ref: itest,     assign: qa}
+  - {ref: review,    assign: qa}
+  - {ref: docs,      assign: writer}

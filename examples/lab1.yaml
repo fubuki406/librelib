@@ -1,0 +1,49 @@
+# Lab 1: "Вступ до управління проєктами та створення нового проєкту"
+# BSMS (Bridge Sustain Management System): project information, calendar options (8 h/day, 40 h/week,
+# 20 days/month), a short working day and an extra holiday, the task list with durations (some estimated),
+# and four milestones. Lab 1 enters tasks as a plain list: no phases and no links yet (those come in Lab 2),
+# so every task starts at the project start (06.10 08:00), milestones included: "Завершення проєкту" sits
+# on 06.10 until Lab 2 links it. The project finish (21.10 09:00) comes from the longest task, row 10.
+#
+#   librelib build examples/lab1.yaml -o out/BSMS_lab1.pod
+#   librelib show out/BSMS_lab1.pod
+
+project:
+  name: BSMS
+  manager: Кнопов Георгій
+  start: 2026-10-06T08:00
+  notes: Система моніторингу стану мостових споруд (пілотний контур).
+
+calendar:                      # the project's base calendar ("Standard" unless `name` says otherwise)
+  hours_per_day: 8             # Change Working Calendar > Options: what 1d, 1w, 1mo mean
+  hours_per_week: 40
+  days_per_month: 20
+  exceptions:
+    - date: 2026-10-13         # скорочений робочий день
+      hours: ["08:00-12:00", "13:00-16:00"]
+    - date: 2026-10-14         # додатковий неробочий день
+      working: false
+
+# Keys are stored in each task's Text30 field, so later change sets (Lab 2+) can refer to the tasks.
+# `duration: 0d` makes a milestone; a trailing `?` marks an estimated duration.
+tasks:
+  - {key: start,     name: Початок проєкту,                                duration: 0d}
+  - {key: req,       name: Збір і аналіз вимог до BSMS,                    duration: 2d}
+  - {key: params,    name: Визначення контрольних параметрів і порогів,    duration: 3d}
+  - {key: sensors,   name: Вибір сенсорів для контрольних точок,           duration: 4.75d}
+  - {key: spec,      name: Технічне завдання і план пілоту,                duration: 4d}
+  - {key: m1,        name: Проміжний результат 1,                          duration: 0d}
+  - {key: arch,      name: Проєктування архітектури системи,               duration: 7d?}
+  - {key: proto,     name: Проєктування протоколу передавання даних,       duration: 6d?}
+  - {key: datamodel, name: Проєктування серверної моделі даних,            duration: 5d?}
+  - {key: points,    name: Розгортання восьми контрольних точок,           duration: 10d,
+     notes: "Вісім контрольних точок на прогонах і опорах мосту."}
+  - {key: gateway,   name: "Налаштування шлюзу, валідації та буфера",      duration: 7d}
+  - {key: storage,   name: Серверне зберігання і порогове оброблення,      duration: 2.5d}
+  - {key: m2,        name: Проміжний результат 2,                          duration: 0d}
+  - {key: alerts,    name: Реалізація аварійних сповіщень,                 duration: 5d}
+  - {key: dashboard, name: Панель моніторингу в реальному часі,            duration: 7d}
+  - {key: itest,     name: Інтеграційне тестування пілотного контуру,      duration: 5d}
+  - {key: review,    name: Перевірка пілоту та доопрацювання,              duration: 5d?}
+  - {key: docs,      name: Підготовка документації та демонстрації,        duration: 4d}
+  - {key: finish,    name: Завершення проєкту,                             duration: 0d}

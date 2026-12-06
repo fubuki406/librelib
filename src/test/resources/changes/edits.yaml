@@ -1,0 +1,31 @@
+# Every kind of edit `librelib apply` makes, on the Lab 3 file (examples/lab3.yaml): ApplyEngineTest and GuiMatchTest.
+project:
+  name: BSMS v2
+  manager: Інший менеджер
+
+calendar:                                  # the project calendar (П'ятиденка)
+  exceptions:
+    - {date: 2026-10-14, reset: true}      # 14.10 follows the week again
+    - {date: 2026-11-02, working: false}
+
+resources:
+  - {ref: licenses, remove: true}          # not assigned anywhere
+  - {ref: Технічний письменник, remove: true}   # by exact name; its assignment on docs goes too
+  - {ref: qa, standard_rate: 420/h}
+  - {key: ux, name: UX-дизайнер, group: Розробка, standard_rate: 500/h, overtime_rate: 750/h}
+
+tasks:
+  - {ref: Визначення вимог, name: Аналіз вимог}       # a summary task, by its exact name
+  - {ref: sensors, assign: [ioteng 50%, kit 2]}        # new units for both assignments
+  - {ref: spec, after: []}                             # no predecessors any more
+  - {ref: dashboard, remove_predecessors: [alerts], add_predecessors: [m2]}
+  - {ref: datamodel, insert_after: points}             # moved to another phase, its links kept
+  - {ref: review, remove: true}                        # finish loses that link; docs too
+  - {ref: docs, duration: 3d, add_assign: [ux], predecessors: ["itest FF"]}
+  - key: training
+    name: Навчання користувачів
+    insert_after: itest
+    duration: 2d
+    after: [itest]
+    assign: [ux]
+  - {ref: finish, add_predecessors: [training]}

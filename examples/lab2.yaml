@@ -1,0 +1,66 @@
+# Lab 2: "Планування та структурування задач"
+# The Lab 1 plan (same tasks, durations and calendar as lab1.yaml) with links and phases, as in the course work:
+#   - links of all kinds the course work uses: finish-to-start (`after`), start-to-start with a lag
+#     ("arch SS+2d" = starts 2 working days after arch starts), finish-to-finish ("gateway FF"), and a lead
+#     ("params FS-1d" = starts 1 day before params finishes);
+#   - four phases (summary tasks); a phase's dates come from its sub-tasks;
+#   - every milestone linked: the first task follows "Початок проєкту", each intermediate result follows the
+#     tasks it closes, and "Завершення проєкту" follows the last tasks.
+# Same inputs, same dates: without the Lab 1 short day and holiday (the course work's tasks follow their resources'
+# calendars, which have none), this plan gives the course work's baseline dates, row by row (checked by
+# BuilderEngineTest.lab2ReproducesCourseWorkSchedule; one baseline row was saved under another calendar, see there).
+# Here the short day (13.10) and the holiday (14.10) move everything after 12.10 by one day and one hour.
+#
+#   librelib build examples/lab2.yaml -o out/BSMS_lab2.pod
+#   librelib show out/BSMS_lab2.pod --tasks
+#   librelib check out/BSMS_lab2.pod          # milestones and links, as Lab 2 asks
+
+project:
+  name: BSMS
+  manager: Кнопов Георгій
+  start: 2026-10-06T08:00
+  notes: Система моніторингу стану мостових споруд (пілотний контур).
+
+calendar:
+  hours_per_day: 8
+  hours_per_week: 40
+  days_per_month: 20
+  exceptions:
+    - date: 2026-10-13         # скорочений робочий день
+      hours: ["08:00-12:00", "13:00-16:00"]
+    - date: 2026-10-14         # додатковий неробочий день
+      working: false
+
+tasks:
+  - {key: start, name: Початок проєкту, duration: 0d}
+
+  - name: Визначення вимог
+    children:
+      - {key: req,     name: Збір і аналіз вимог до BSMS,                 duration: 2d,    after: start}
+      - {key: params,  name: Визначення контрольних параметрів і порогів, duration: 3d,    after: req}
+      - {key: sensors, name: Вибір сенсорів для контрольних точок,        duration: 4.75d, predecessors: "params FS-1d"}
+      - {key: spec,    name: Технічне завдання і план пілоту,             duration: 4d,    after: sensors}
+      - {key: m1,      name: Проміжний результат 1,                       duration: 0d,    after: spec}
+
+  - name: Проєктування BSMS
+    children:
+      - {key: arch,      name: Проєктування архітектури системи,         duration: 7d?, after: m1}
+      - {key: proto,     name: Проєктування протоколу передавання даних, duration: 6d?, predecessors: "arch SS+2d"}
+      - {key: datamodel, name: Проєктування серверної моделі даних,      duration: 5d?, after: arch}
+
+  - name: Розгортання пілотної інфраструктури
+    children:
+      - {key: points,  name: Розгортання восьми контрольних точок,      duration: 10d,  after: [proto, datamodel],
+         notes: "Вісім контрольних точок на прогонах і опорах мосту."}
+      - {key: gateway, name: "Налаштування шлюзу, валідації та буфера", duration: 7d,   predecessors: "points SS+3d"}
+      - {key: storage, name: Серверне зберігання і порогове оброблення, duration: 2.5d, predecessors: "gateway FF"}
+      - {key: m2,      name: Проміжний результат 2,                     duration: 0d,   after: [gateway, storage]}
+
+  - name: Реалізація та тестування
+    children:
+      - {key: alerts,    name: Реалізація аварійних сповіщень,            duration: 5d,  after: m2}
+      - {key: dashboard, name: Панель моніторингу в реальному часі,       duration: 7d,  predecessors: "alerts SS+2d"}
+      - {key: itest,     name: Інтеграційне тестування пілотного контуру, duration: 5d,  after: [alerts, dashboard]}
+      - {key: review,    name: Перевірка пілоту та доопрацювання,         duration: 5d?, after: itest}
+      - {key: docs,      name: Підготовка документації та демонстрації,   duration: 4d,  predecessors: "review FF"}
+      - {key: finish,    name: Завершення проєкту,                        duration: 0d,  after: [review, docs]}

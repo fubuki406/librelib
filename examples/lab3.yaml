@@ -1,0 +1,89 @@
+# Lab 3: "Управління ресурсами проєкту"
+# The Lab 2 plan (same tasks, links and working time as lab2.yaml) plus the resource sheet and the assignments of the
+# course work:
+#   - work resources (people) with initials, group, max units, standard and overtime rates per hour;
+#   - material resources (sensor kit, hosting, licences) with a cost per use;
+#   - assignments made as in the Assign Resources dialog: assigning keeps the duration, so a 2-day task with two
+#     people at 100 % has 2 × 16 h of work. "kit 1" assigns one unit of a material resource.
+# With the course work's rates this reproduces its task costs, e.g. row 3 = 2 d × 8 h × (550 + 480) = 16 480 and
+# row 9 = 7 d × 8 h × 650 = 36 400 (checked by BuilderEngineTest.lab3ReproducesCourseWorkCosts).
+# Resources follow the project calendar unless they name another one, so the short day and the holiday of Lab 1
+# apply to their work too, and every date stays as in lab2.yaml. The exceptions live in a named calendar (as in the
+# course work, "Пятидневка"): when ProjectLibre opens a file it links resource calendars by name, and the name
+# "Standard" would find its own unedited built-in calendar, without the exceptions.
+# Lab 3 suggests accrue_at: start for equipment; the course work kept ProjectLibre's default (prorated), and so does
+# this example, so that later labs (actual cost in Lab 5) match the course work.
+#
+#   librelib build examples/lab3.yaml -o out/BSMS_lab3.pod
+#   librelib show out/BSMS_lab3.pod --resources --assignments
+#   librelib render out/BSMS_lab3.pod -o out/gantt.png                          # resource names next to the bars
+#   librelib render out/BSMS_lab3.pod --view resource-sheet -o out/resources.png
+
+project:
+  name: BSMS
+  manager: Кнопов Георгій
+  start: 2026-10-06T08:00
+  notes: Система моніторингу стану мостових споруд (пілотний контур).
+
+calendars:
+  - name: П'ятиденка           # a copy of Standard (Mon-Fri 08-12, 13-17) with the Lab 1 exceptions
+    exceptions:
+      - date: 2026-10-13       # скорочений робочий день
+        hours: ["08:00-12:00", "13:00-16:00"]
+      - date: 2026-10-14       # додатковий неробочий день
+        working: false
+
+calendar:
+  name: П'ятиденка             # resources follow the project calendar unless they name another one
+  hours_per_day: 8
+  hours_per_week: 40
+  days_per_month: 20
+
+resources:
+  - {key: pm,        name: Менеджер проєкту,        group: Управління,   standard_rate: 550/h, overtime_rate: 825/h}
+  - {key: ba,        name: Бізнес-аналітик,         group: Аналітика,    standard_rate: 480/h, overtime_rate: 720/h}
+  - {key: architect, name: Архітектор IoT-системи,  group: Інженерія,    standard_rate: 650/h, overtime_rate: 975/h}
+  - {key: ioteng,    name: Інженер IoT,             group: Інженерія,    standard_rate: 550/h, overtime_rate: 825/h}
+  - {key: backend,   name: Backend-розробник,       group: Розробка,     standard_rate: 600/h, overtime_rate: 900/h}
+  - {key: qa,        name: QA-інженер,              group: Тестування,   standard_rate: 400/h, overtime_rate: 600/h}
+  - {key: devops,    name: DevOps-інженер,          group: Розробка,     standard_rate: 650/h, overtime_rate: 975/h}
+  - {key: writer,    name: Технічний письменник,    group: Документація, standard_rate: 320/h, overtime_rate: 480/h}
+  - {key: kit,       name: Комплект датчиків,       type: material, group: Обладнання, cost_per_use: 240000}
+  - {key: hosting,   name: Серверний хостинг,       type: material, group: Послуги,    cost_per_use: 45000}
+  - {key: licenses,  name: Ліцензії ПЗ,             type: material, group: ПЗ,         cost_per_use: 30000}
+  - {key: frontend,  name: Frontend-розробник,      group: Розробка,     standard_rate: 600/h, overtime_rate: 900/h}
+  - {key: gw,        name: Інженер IoT (шлюз),      group: Інженерія,    standard_rate: 550/h, overtime_rate: 825/h}
+
+tasks:
+  - {key: start, name: Початок проєкту, duration: 0d}
+
+  - name: Визначення вимог
+    children:
+      - {key: req,     name: Збір і аналіз вимог до BSMS,                 duration: 2d,    after: start, assign: [pm, ba]}
+      - {key: params,  name: Визначення контрольних параметрів і порогів, duration: 3d,    after: req, assign: ba}
+      - {key: sensors, name: Вибір сенсорів для контрольних точок,        duration: 4.75d, predecessors: "params FS-1d", assign: [ioteng, kit 1]}
+      - {key: spec,    name: Технічне завдання і план пілоту,             duration: 4d,    after: sensors, assign: ba}
+      - {key: m1,      name: Проміжний результат 1,                       duration: 0d,    after: spec}
+
+  - name: Проєктування BSMS
+    children:
+      - {key: arch,      name: Проєктування архітектури системи,         duration: 7d?, after: m1, assign: architect}
+      - {key: proto,     name: Проєктування протоколу передавання даних, duration: 6d?, predecessors: "arch SS+2d", assign: ioteng}
+      - {key: datamodel, name: Проєктування серверної моделі даних,      duration: 5d?, after: arch, assign: backend}
+
+  - name: Розгортання пілотної інфраструктури
+    children:
+      - {key: points,  name: Розгортання восьми контрольних точок,      duration: 10d,  after: [proto, datamodel],
+         notes: "Вісім контрольних точок на прогонах і опорах мосту.", assign: ioteng}
+      - {key: gateway, name: "Налаштування шлюзу, валідації та буфера", duration: 7d,   predecessors: "points SS+3d", assign: gw}
+      - {key: storage, name: Серверне зберігання і порогове оброблення, duration: 2.5d, predecessors: "gateway FF", assign: [backend, devops, hosting]}
+      - {key: m2,      name: Проміжний результат 2,                     duration: 0d,   after: [gateway, storage]}
+
+  - name: Реалізація та тестування
+    children:
+      - {key: alerts,    name: Реалізація аварійних сповіщень,            duration: 5d,  after: m2, assign: backend}
+      - {key: dashboard, name: Панель моніторингу в реальному часі,       duration: 7d,  predecessors: "alerts SS+2d", assign: frontend}
+      - {key: itest,     name: Інтеграційне тестування пілотного контуру, duration: 5d,  after: [alerts, dashboard], assign: qa}
+      - {key: review,    name: Перевірка пілоту та доопрацювання,         duration: 5d?, after: itest, assign: qa}
+      - {key: docs,      name: Підготовка документації та демонстрації,   duration: 4d,  predecessors: "review FF", assign: writer}
+      - {key: finish,    name: Завершення проєкту,                        duration: 0d,  after: [review, docs]}

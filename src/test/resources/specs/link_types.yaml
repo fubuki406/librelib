@@ -1,0 +1,22 @@
+# Link types and lags the labs explain but the course work does not use: SF, a lag as a share of the predecessor's
+# duration (%), lags in hours and weeks, links from and to phases (summary tasks), and a phase inside a phase.
+# Standard calendar (Mon-Fri 08-12, 13-17), 8 h/day, 40 h/week.
+project: {name: Link types, start: 2026-10-05T08:00}
+tasks:
+  - {key: start, name: Start, duration: 0d}
+  - {key: a, name: A, duration: 4d, after: start}
+  - key: outer
+    name: Outer phase
+    predecessors: "a FS+1d"                         # the phase waits for A plus one day; its sub-tasks follow
+    children:
+      - key: inner
+        name: Inner phase
+        children:
+          - {key: b, name: B, duration: 2d}
+          - {key: c, name: C, duration: 1d, predecessors: "b SS+50%"}   # starts when half of B's 2 days are gone
+      - {key: d, name: D, duration: 1d, after: inner}                    # after a whole phase
+      - {key: ms, name: Inner done, duration: 0d, after: d}
+  - {key: e, name: E, duration: 2d, predecessors: "outer FS+2h"}         # after the outer phase, plus 2 hours
+  - {key: f, name: F, duration: 1d, predecessors: "e SF"}                # F cannot finish before E starts
+  - {key: g, name: G, duration: 1d, predecessors: "a FS+1w"}             # one week = 40 h = 5 working days
+  - {key: finish, name: Finish, duration: 0d, after: [e, f, g]}

@@ -1,0 +1,31 @@
+# Lab 5: tracking. Applied to the Lab 3 file, it reproduces the course work's Lab 5 (docs/plan.md M7):
+#
+#   1. Save Baseline (the whole project), on the plan as it is.
+#   2. Progress as of 2026-10-12: "Збір і аналіз вимог" and "Визначення контрольних параметрів" are done (Update
+#      Project, work complete through 2026-10-12, for those two tasks); the milestone "Початок проєкту" is marked
+#      100 % by hand, as in the course work: ProjectLibre's Update Project (0 % - 100 %) leaves 0-day milestones at
+#      0 %, in the GUI too. "Вибір сенсорів" is 50 % complete and its remaining work is one working day late: the
+#      course work lengthened the task by a day (4.75 d → 5.75 d), so the work grows from 38 h to 46 h and the cost
+#      from 260 900 to 265 300 (baseline 260 900).
+#      lab5_pause_changes.yaml shows the other way, a real pause (ProjectLibre's split), which keeps the 38 h.
+#   3. "Технічне завдання і план пілоту" gets a Must Start On constraint: 2026-10-23 08:00 instead of as soon as
+#      possible (2026-10-20 16:00), so it runs 2026-10-23 08:00 – 2026-10-28 17:00.
+#
+# Each step is applied to the project as the one before left it: the baseline must be saved before the progress and
+# the longer duration, or it would hold them. Project actual cost afterwards: 160 650 (16 480 + 11 520 + 132 650).
+# The dates are a working day later than in the course work's report (sensors 12.10 – 19.10 15:00 there): lab3.yaml's
+# resources follow the Lab 1 exceptions (13.10 short, 14.10 off), the course work's resources did not (D32, D46).
+#
+#   librelib apply out/BSMS_lab3.pod examples/lab5_changes.yaml -o out/BSMS_lab5.pod
+#   librelib show out/BSMS_lab5.pod --costs                   # cost, actual, remaining, baseline, variance, work, %
+#   librelib show out/BSMS_lab5.pod --tracking                # baseline vs current dates, actual dates, constraints
+#   librelib render out/BSMS_lab5.pod --view tracking-gantt -o out/tracking.png
+
+steps:
+  - baseline: save
+
+  - update_project: {complete_through: 2026-10-12, tasks: [req, params]}
+    tasks:
+      - {ref: start, percent_complete: 100}
+      - {ref: sensors, duration: 5.75d, percent_complete: 50}
+      - {ref: spec, constraint: {type: must_start_on, date: 2026-10-23T08:00}}

@@ -1,0 +1,5 @@
+# The course work before it hired a second IoT engineer: the gateway (row 14) also goes to «Інженер IoT», who is
+# deploying the control points (row 13) at the same time. Інженер IoT is then loaded at 200 % from 2026-11-13 to
+# 2026-11-24 (UsageEngineTest, GuiMatchTest). Refs by #row and exact name, as for a file made in the GUI.
+tasks:
+  - {ref: '#14', assign: [Інженер IoT]}

@@ -1,0 +1,22 @@
+# Lab 4, the problem: an over-allocated resource. Applied to the Lab 3 file, it gives the state the course work was in
+# before it hired a second IoT engineer: "Інженер IoT (шлюз)" is not on the resource sheet, and the gateway task goes
+# to "Інженер IoT", who is already deploying the control points at that time.
+#
+# "Розгортання восьми контрольних точок" (10 days) and "Налаштування шлюзу, валідації та буфера" (7 days, SS+3d) then
+# run in parallel, both at 100 %: Інженер IoT is loaded at 200 % from 2026-11-13 to 2026-11-24 (8 working days,
+# 119 h of work for 64 h available) and has 222 h in all instead of 166 h. The dates do not change: ProjectLibre does
+# not level resources by itself, it only shows the conflict (checked by UsageEngineTest).
+#
+#   librelib apply out/BSMS_lab3.pod examples/lab4_changes.yaml -o out/BSMS_lab4.pod
+#   librelib check out/BSMS_lab4.pod                         # warning: over-allocated, with period, peak and tasks
+#   librelib show out/BSMS_lab4.pod --usage --by week        # Resource Usage: hours per week, "!" where over
+#   librelib render out/BSMS_lab4.pod --view resource-chart --resource ioteng -o out/chart.png
+#
+# Two ways out: lab4_fix_engineer_changes.yaml (another resource, the course work's choice) and
+# lab4_fix_delay_changes.yaml (reschedule the gateway after the control points).
+
+resources:
+  - {ref: gw, remove: true}
+
+tasks:
+  - {ref: gateway, assign: [ioteng]}

@@ -1,0 +1,8 @@
+# The course work file has no keys (it was made in the GUI): tasks are referred to by exact name or #row.
+tasks:
+  - {ref: Підготовка документації та демонстрації, remove: true}
+  - name: Резерв часу
+    insert_before: Завершення проєкту
+    duration: 2d
+    after: ['#21']                       # Перевірка пілоту та доопрацювання
+  - {ref: Завершення проєкту, after: [Резерв часу]}

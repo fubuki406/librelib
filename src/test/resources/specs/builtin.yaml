@@ -1,0 +1,7 @@
+# Copies of built-in calendars; only the used one is saved.
+project: {name: Round the clock, start: 2026-10-05T00:00}
+calendars:
+  - {name: Нічна копія, copy_of: Night Shift}
+  - {name: Цілодобовий, copy_of: 24 Hours, exceptions: [{date: 2026-10-06, hours: ["00:00-12:00"]}]}
+calendar: {name: Цілодобовий}
+tasks: [{key: t, name: T, duration: 2d}]

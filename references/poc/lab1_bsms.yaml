@@ -1,0 +1,117 @@
+# Lab 1 — "Вступ до управління проєктами та створення нового проєкту"
+# BSMS (Bridge Sustain Management System): project, base calendar, task list,
+# summary tasks (phases), 4 milestones and finish-to-start links.
+#
+# Build:  uv run poc.py build lab1_bsms.yaml -o out/BSMS_lab1.pod
+# Show:   uv run poc.py show out/BSMS_lab1.pod
+
+project:
+  name: BSMS
+  manager: Кнопов Георгій
+  start: 2026-10-06T08:00
+  notes: Система моніторингу стану мостових споруд (пілотний контур).
+
+calendar:
+  hours_per_day: 8
+  hours_per_week: 40
+  days_per_month: 20
+  exceptions:
+    - date: 2026-10-13          # скорочений робочий день
+      hours: ["08:00-12:00", "13:00-16:00"]
+    - date: 2026-10-14          # святковий неробочий день
+      working: false
+
+# Tasks are listed in outline order. A task with `children` is a summary task.
+# `duration: 0d` makes a milestone. `after` lists predecessor keys (FS links);
+# `predecessors` accepts the full form "key[FS|SS|FF|SF][+/-lag]", e.g. "req SS+2d".
+tasks:
+  - key: start
+    name: Початок проєкту
+    duration: 0d
+
+  - name: Визначення вимог
+    children:
+      - key: req
+        name: Збір і аналіз вимог до BSMS
+        duration: 2d
+        after: [start]
+      - key: params
+        name: Визначення контрольних параметрів і порогів
+        duration: 3d
+        after: [req]
+      - key: sensors
+        name: Вибір сенсорів для контрольних точок
+        duration: 4.75d
+        after: [params]
+      - key: spec
+        name: Технічне завдання і план пілоту
+        duration: 4d
+        after: [sensors]
+
+  - key: m1
+    name: Проміжний результат 1
+    duration: 0d
+    after: [spec]
+
+  - name: Проєктування BSMS
+    children:
+      - key: arch
+        name: Проєктування архітектури системи
+        duration: 7d
+        after: [m1]
+      - key: proto
+        name: Проєктування протоколу передавання даних
+        duration: 6d
+        after: [arch]
+      - key: datamodel
+        name: Проєктування серверної моделі даних
+        duration: 5d
+        after: [arch]
+
+  - name: Розгортання пілотної інфраструктури
+    children:
+      - key: points
+        name: Розгортання восьми контрольних точок
+        duration: 10d
+        after: [proto, datamodel]
+      - key: gateway
+        name: Налаштування шлюзу, валідації та буфера
+        duration: 7d
+        after: [points]
+      - key: storage
+        name: Серверне зберігання і порогове оброблення
+        duration: 2.5d
+        after: [gateway]
+
+  - key: m2
+    name: Проміжний результат 2
+    duration: 0d
+    after: [storage]
+
+  - name: Реалізація та тестування
+    children:
+      - key: alerts
+        name: Реалізація аварійних сповіщень
+        duration: 5d
+        after: [m2]
+      - key: dashboard
+        name: Панель моніторингу в реальному часі
+        duration: 7d
+        after: [alerts]
+      - key: itest
+        name: Інтеграційне тестування пілотного контуру
+        duration: 5d
+        after: [dashboard]
+      - key: review
+        name: Перевірка пілоту та доопрацювання
+        duration: 5d
+        after: [itest]
+      - key: docs
+        name: Підготовка документації та демонстрації
+        duration: 4d
+        after: [review]
+
+  - key: finish
+    name: Завершення проєкту
+    duration: 0d
+    after: [docs]

@@ -1,0 +1,31 @@
+# Lab 1, optional part: a new base calendar where every Saturday morning is working time
+# (Change Working Calendar > New…, Saturday 08:00-12:00), assigned to the project
+# (Project Information > Calendar). Also shows an extra non-working range and a phase with links.
+#
+#   librelib build examples/lab1_saturday_calendar.yaml -o out/saturday.pod
+#   librelib show out/saturday.pod --calendars
+
+project:
+  name: Шестиденка
+  manager: Кнопов Георгій
+  start: 2026-10-09            # a Friday; a date without a time starts at 08:00
+
+calendars:
+  - name: Шестиденка           # new base calendar, a copy of Standard (Mon-Fri 08-12, 13-17)
+    copy_of: Standard
+    week:
+      sat: ["08:00-12:00"]     # every Saturday morning
+    exceptions:
+      - {date: 2026-10-14, working: false}
+      - {date: 2026-12-29, to: 2027-01-02, working: false}   # a range of days
+
+calendar:
+  name: Шестиденка             # the calendar the project uses
+
+tasks:
+  - {key: start, name: Початок, duration: 0d}
+  - name: Підготовка
+    children:
+      - {key: a, name: Аналіз (2 дні),  duration: 2d, after: [start]}
+      - {key: b, name: Звіт (12 годин), duration: 12h, predecessors: ["a"]}
+  - {key: end, name: Завершення, milestone: true, after: [b]}
