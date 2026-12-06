@@ -22,7 +22,7 @@ import java.util.concurrent.Callable;
         description = {"Check a .pod file against the lab rules.",
                 "Errors: fewer than 4 milestones, a milestone not linked, no linked milestone at the project finish."
                         + " Warnings: tasks without predecessors or successors, negative slack, over-allocated work"
-                        + " resources (Lab 4), tasks finishing after their deadline, progress without a baseline (Lab 5).",
+                        + " resources (Lab 4), tasks finishing after their deadline, progress without a baseline (Lab 5), a task marked as a milestone that has a duration, a task left at the top level between two phases.",
                 "Exit code 1 if there are errors (with --strict also for warnings)."})
 final class CheckCommand implements Callable<Integer> {
 

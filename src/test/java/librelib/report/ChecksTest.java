@@ -112,4 +112,22 @@ class ChecksTest {
         assertThat(Json.write(r)).contains("\"task_id\" : 1", "\"rule\" : \"milestones\"")
                 .doesNotContain("\"task_id\" : null");
     }
+
+    @Test
+    void milestoneFlagOnATaskWithDurationAndAMilestoneOutsideItsPhase() {
+        row(0, "Start", "milestone", START, START, null, "2");
+        row(0, "Phase 1", "summary", START, FINISH, "1", null);
+        row(1, "A", "task", START, "2026-10-05 17:00", "1", "4");
+        row(1, "Done", "milestone", "2026-10-05 17:00", "2026-10-05 17:00", "3", "7");
+        row(0, "Loose", "milestone", "2026-10-05 17:00", "2026-10-05 17:00", "4", "6");
+        row(0, "Phase 2", "summary", FINISH, FINISH, null, null);
+        row(1, "B", "task", "2026-10-06 08:00", FINISH, "5", "8");
+        row(1, "Flagged", "task", "2026-10-06 08:00", FINISH, "7", "9");
+        row(0, "Finish", "milestone", FINISH, FINISH, "8", null);
+        rows.set(7, new Snapshot.TaskRow(8, null, "3.2", null, 1, "Flagged", false, true, false, "4 days",
+                "2026-10-06 08:00", FINISH, "7", "9", null, "fixed_units", true, "0 hours", 0, null, null, null,
+                false, "0 days", "0 days", null, null, null, null));
+        assertThat(check().findings()).extracting(Checks.Finding::rule, Checks.Finding::taskId)
+                .contains(tuple("outside-phase", 5L), tuple("milestone-with-duration", 8L));
+    }
 }

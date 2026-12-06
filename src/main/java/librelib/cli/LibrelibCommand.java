@@ -16,7 +16,7 @@ import java.nio.charset.StandardCharsets;
         versionProvider = LibrelibCommand.Version.class,
         description = "Create, edit, inspect and draw ProjectLibre .pod files without the GUI.",
         subcommands = {DoctorCommand.class, BuildCommand.class, ApplyCommand.class, DumpCommand.class, ShowCommand.class,
-                CheckCommand.class,
+                CheckCommand.class, DiffCommand.class,
                 RenderCommand.class, SchemaCommand.class},
         exitCodeListHeading = "%nExit codes:%n",
         exitCodeList = {

@@ -67,6 +67,15 @@ public final class Checks {
             }
             boolean preds = linked(tasks, parent, i, true);
             boolean succs = linked(tasks, parent, i, false);
+            if (t.milestone() && !zeroDuration(t.duration())) {
+                findings.add(task(WARNING, "milestone-with-duration", t, "marked as a milestone but lasts "
+                        + t.duration() + ": clear \"Mark task as milestone\" (or set the duration to 0)"));
+            }
+            if (t.level() == 0 && i > 0 && i + 1 < tasks.size() && tasks.get(i - 1).level() > 0
+                    && tasks.get(i + 1).summary() && tasks.get(i + 1).level() == 0) {
+                findings.add(task(WARNING, "outside-phase", t, "sits between two phases at the top level: indent it"
+                        + " into the phase it belongs to"));
+            }
             if (t.milestone()) {
                 boolean atFinish = t.finish() != null && t.finish().equals(projectFinish);
                 finishMilestone |= atFinish && preds;
@@ -121,6 +130,10 @@ public final class Checks {
             }
         }
         return Report.of(findings);
+    }
+
+    private static boolean zeroDuration(String duration) {
+        return duration == null || duration.isBlank() || duration.strip().matches("0(\\.0+)? \\S+");
     }
 
     private static Finding task(String severity, String rule, Snapshot.TaskRow t, String message) {

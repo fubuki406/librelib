@@ -360,9 +360,20 @@ public final class Extractor {
                 Fields.number(t, "cost") - cost);
     }
 
+    /** "80 hours" → 80; null if the text is not in hours. */
+    private static Double hours(String text) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(-?\\d+(?:\\.\\d+)?) hours?").matcher(text == null ? "" : text.strip());
+        return m.matches() ? Double.valueOf(m.group(1)) : null;
+    }
+
+    private static String formatHours(double h) {
+        return (h == Math.rint(h) ? String.valueOf((long) h) : String.valueOf(h)) + " hours";
+    }
+
     /**
-     * Summary rows get the sums of their leaf tasks' actual, remaining and baseline costs: ProjectLibre computes them
-     * for the GUI's table only, its fields read 0 for a summary task.
+     * Summary rows get the sums of their leaf tasks' actual, remaining and baseline costs and baseline work: ProjectLibre
+     * computes the costs for the GUI's table only (its fields read 0 for a summary task), and a summary's own baseline
+     * work is a stale artifact (8 h, or the work of an earlier plan) that must not be shown as its work.
      */
     private static List<Snapshot.TaskRow> rollUp(List<Snapshot.TaskRow> rows) {
         List<Snapshot.TaskRow> result = new ArrayList<>(rows);
@@ -375,6 +386,8 @@ public final class Extractor {
             double remaining = 0;
             double baseline = 0;
             double current = 0;
+            double baselineWork = 0;
+            boolean workSummable = true;
             for (int j = i + 1; j < rows.size() && rows.get(j).level() > s.level(); j++) {
                 Snapshot.TaskRow leaf = rows.get(j);
                 if (leaf.summary()) {
@@ -384,13 +397,22 @@ public final class Extractor {
                 remaining += leaf.progress() == null ? leaf.cost() : leaf.progress().remainingCost();
                 baseline += leaf.baseline() == null ? 0 : leaf.baseline().cost();
                 current += leaf.cost();
+                if (leaf.baseline() != null) {
+                    Double hours = hours(leaf.baseline().work());
+                    if (hours == null) {
+                        workSummable = false;
+                    } else {
+                        baselineWork += hours;
+                    }
+                }
             }
             Snapshot.Progress p = s.progress() == null ? null : new Snapshot.Progress(s.progress().percentComplete(),
                     s.progress().actualStart(), s.progress().actualFinish(), null, null,
                     s.progress().actualDuration(), s.progress().remainingDuration(), s.progress().actualWork(),
                     s.progress().remainingWork(), actual, remaining);
             Snapshot.Baseline b = s.baseline() == null ? null : new Snapshot.Baseline(s.baseline().start(),
-                    s.baseline().finish(), s.baseline().duration(), s.baseline().work(), baseline,
+                    s.baseline().finish(), s.baseline().duration(),
+                    workSummable ? formatHours(baselineWork) : s.baseline().work(), baseline,
                     s.baseline().startVariance(), s.baseline().finishVariance(), current - baseline);
             result.set(i, new Snapshot.TaskRow(s.id(), s.key(), s.outline(), s.wbs(), s.level(), s.name(), s.summary(),
                     s.milestone(), s.estimated(), s.duration(), s.start(), s.finish(), s.predecessors(),

@@ -59,11 +59,17 @@ public final class NewJvm {
                 throw new IllegalStateException("librelib timed out: " + cmd);
             }
             return new Result(p.exitValue(), Files.readString(out, StandardCharsets.UTF_8),
-                    Files.readString(err, StandardCharsets.UTF_8));
+                    stripJvmNotices(Files.readString(err, StandardCharsets.UTF_8)));
         } finally {
             Files.deleteIfExists(out);
             Files.deleteIfExists(err);
         }
+    }
+
+    /** The JVM announces JAVA_TOOL_OPTIONS of the environment on stderr; that is not librelib output. */
+    private static String stripJvmNotices(String stderr) {
+        return stderr.lines().filter(l -> !l.startsWith("Picked up ")).map(l -> l + "\n")
+                .collect(java.util.stream.Collectors.joining());
     }
 
     /** Re-opens a {@code .pod} in a fresh JVM and returns its full snapshot ({@code show --format json}). */
